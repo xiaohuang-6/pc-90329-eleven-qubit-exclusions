@@ -1,0 +1,93 @@
+{
+  "problem_id": "PC-90329",
+  "problem_number": 90329,
+  "claim_type": "partial_result",
+  "title": "Separated shadow-overlap bounds, exact weight-5 check exclusion (K>=38), complete 86-profile two-check classification, and CWS shadow audit for eleven-qubit distance-three quantum codes",
+  "summary": "Establishes four verified theorems extending accepted Issue #3428 (PC-90329 remains open: 32 <= K_max^(2)(11,3) <= 42, K_max,pure^(2)(11,3) <= 41, K_CWS <= 40). Theorem 1 proves the Gram-matrix separated shadow-overlap inequality (1 + ||c_sigma||^2/mu_sub) K S_0 + K S_1/mu_sub <= 1 (implying K S_0 + K S_1/mu <= 1 and f <= mu), optimal gamma_K-weighted 11-site Cauchy-Schwarz bounds, and exact closed-form unimodal bounds on A_1 and A_2, yielding A_3+A_4 <= 5989282/6055929 (<= 0.98900), A_5+A_6+A_11 <= 5989282/2018643 (<= 2.96699 < 3), and A_2 <= 1.05665 at K>=33 (2.54x tighter than #3428's 51/19), A_2 <= 0.92943 < 1 at K>=34, A_1 <= 0.85813 < 1 at K>=35, A_5+A_6+A_11 <= 80194/43263 (<= 1.85364 < 2) at K>=36, H(A) <= 18/19 < 1 for pure codes at K>=38, and A_5+A_6+A_11 <= 3377422/3682965 (<= 0.91704 < 1) for unrestricted codes at K>=39 (excluding all Pauli checks of weight {1,2,3,4,5,6,11}). Theorem 2 refines G_1 to the active single-check sector (retaining A_{(1,0,0)} for odd w) and certifies 6 one-check LP exclusions via 42 exact integer Farkas dual certificates over contiguous rational covers, excluding weight-5 checks in all unrestricted codes with K>=38 (K=37 feasible), w=5,6,11 pure at K>=38, w=4 unrestricted at K>=33, and w=3 unrestricted at K>=32. Theorem 3 classifies all 86 two-check profiles (a,b1,b2,b3,c) with w_i>=5 via exact 5-block MacWilliams/shadow LPs and 76 pure + 76 general (761 subintervals) exact integer Farkas dual certificates, excluding 54/86 pure and 45/86 unrestricted at K>=33 up to 76/86 pure at K>=41 and 76/86 unrestricted at K>=41,42 (all 31/31 c>=2 profiles excluded pure at K>=33 and unrestricted at K>=41; 15/16 CSS-like a=0 profiles excluded at K>=33 pure and unrestricted). Theorem 4 proves the odd-K bound K S_0 <= (K-1)/K from skew-symmetry of V^T Y^{otimes 11} V, establishes the exact CWS combinatorial shadow identity and parity dichotomy for K f, and audits 2048 random-graph greedy CWS samples (1843 valid, 0 invalid, 446 distinct K=32 codes incl. 320 nonadditive and 9 two-check codes).",
+  "scope_note": "Partial result: existence of an unrestricted ((11,33,3))_2 quantum code remains open (32 <= K_max^(2)(11,3) <= 42, K_pure <= 41, K_CWS <= 40). Extends accepted Issue #3428 and complements arXiv:2603.19901 without duplicating their main theorems.",
+  "key_results": {
+    "theorem1_bounds_outward_rounded": {
+      "K33_a1_ub": "1.15511",
+      "K33_a2_ub": "1.05665",
+      "K33_a34_exact": "5989282/6055929",
+      "K33_a5611_exact": "5989282/2018643",
+      "K34_a2_ub": "0.92943",
+      "K35_a1_ub": "0.85813",
+      "K36_a5611_exact": "80194/43263",
+      "K38_pure_h_exact": "18/19",
+      "K39_a5611_exact": "3377422/3682965",
+      "K42_a1_exact": "146/2145",
+      "K42_a2_ub": "0.11990",
+      "K42_a34_exact": "2014/51183",
+      "K42_a5611_exact": "2014/17061",
+      "K42_u_ub": "0.510601"
+    },
+    "theorem2_one_check_farkas_certs": {
+      "exclusions_count": 6,
+      "subinterval_certs": 42,
+      "w3_gen_min_K_excluded": 32,
+      "w4_gen_min_K_excluded": 33,
+      "w5_gen_min_K_excluded": 38,
+      "w5_pure_min_K_excluded": 38,
+      "w6_pure_min_K_excluded": 38,
+      "w11_pure_min_K_excluded": 38
+    },
+    "theorem3_two_check_86_profiles": {
+      "total_profiles": 86,
+      "pure_certs": 76,
+      "gen_certs": 76,
+      "gen_subinterval_certs": 761,
+      "pure_excluded_by_K": {"33": 54, "34": 54, "35": 56, "36": 58, "37": 58, "38": 68, "39": 68, "40": 71, "41": 76},
+      "gen_excluded_by_K": {"33": 45, "34": 45, "35": 45, "36": 50, "37": 55, "38": 57, "39": 67, "40": 70, "41": 76, "42": 76},
+      "c_ge_2_total": 31,
+      "c_ge_2_pure_all_excluded_K": 33,
+      "c_ge_2_gen_all_excluded_K": 41,
+      "a_eq_0_total": 16,
+      "a_eq_0_excluded_K33_both": 15,
+      "surviving_profiles_K41_pure_K42_gen": 10
+    },
+    "theorem4_and_audit": {
+      "odd_K_bound": "K*S_0 <= (K-1)/K",
+      "total_samples": 2048,
+      "valid_cws_codes": 1843,
+      "empty_zero": 205,
+      "invalid": 0,
+      "k32_total": 446,
+      "k32_linear": 126,
+      "k32_nonlin": 320,
+      "k32_distinct_classes": 210,
+      "k32_c2_total": 9,
+      "certs_bundle_sha256": "ea06e53f4201200004792dabb7739235b30d6f0bf50b2dc8050603d98d7bf9b9"
+    }
+  },
+  "prior_issue_check": {
+    "accepted_partial_issue": 3428,
+    "accepted_partial_url": "https://github.com/OpenRSI-Foundation/physics-commons/issues/3428",
+    "proposal_issue": 3037,
+    "proposal_url": "https://github.com/OpenRSI-Foundation/physics-commons/issues/3037",
+    "scope_diff": "Strictly extends #3428 with separated Gram shadow-overlap inequality, tighter K=33..42 closed-form bounds, unrestricted w=5 exclusion at K>=38, complete 86-profile 2-check exact Farkas classification, odd-K skew-symmetric bound, CWS combinatorial shadow identity, and 2048-sample audit."
+  },
+  "sources": [
+    "https://doi.org/10.1109/18.681315",
+    "https://arxiv.org/abs/quant-ph/9608006",
+    "https://doi.org/10.1103/PhysRevLett.78.1600",
+    "https://doi.org/10.1109/18.796376",
+    "https://arxiv.org/abs/quant-ph/9611001",
+    "https://arxiv.org/abs/2603.19901",
+    "https://arxiv.org/abs/2408.10323",
+    "https://github.com/ganglesmunne/SDP_bounds_on_quantum_codes_rational_certificates",
+    "https://doi.org/10.1103/PhysRevA.100.062303",
+    "https://arxiv.org/abs/1907.04537",
+    "https://doi.org/10.1109/TIT.2008.2008136",
+    "https://doi.org/10.4153/CJM-1961-059-8",
+    "https://github.com/OpenRSI-Foundation/physics-commons/issues/3428",
+    "https://github.com/OpenRSI-Foundation/physics-commons/issues/3037"
+  ],
+  "verification": {
+    "command": "sh verify.sh",
+    "exit_code": 0,
+    "runtime_seconds": 28.0,
+    "python_deps": "stdlib only (Python 3.10+)",
+    "status": "PASS"
+  }
+}

@@ -1,0 +1,20 @@
+[PASS] Theorem 1: exact gap vector, Krawtchouk identity, outward-rounded bounds
+  K=33: A1<=1.15511 A2<=1.05665 A3+A4<=5989282/6055929 (0.98900) A5+A6+A11<=5989282/2018643 (2.96699) u<=1.474022
+  K=34: A1<=1.00001 A2<=0.92943 A3+A4<=241398/281435 (0.85774) A5+A6+A11<=724194/281435 (2.57322) u<=1.383120
+  K=35: A1<=0.85813 A2<=0.81097 A3+A4<=157426/214401 (0.73426) A5+A6+A11<=157426/71467 (2.20278) u<=1.292744
+  K=36: A1<=0.72757 A2<=0.70011 A3+A4<=80194/129789 (0.61788) A5+A6+A11<=80194/43263 (1.85364) u<=1.202039
+  K=37: A1<=0.60663 A2<=0.59579 A3+A4<=310342/610907 (0.50801) A5+A6+A11<=931026/610907 (1.52401) u<=1.109936
+  K=38: A1<=0.49372 A2<=0.49696 A3+A4<=46274/114513 (0.40410) A5+A6+A11<=46274/38171 (1.21229) u<=1.014985
+  K=39: A1<=0.38721 A2<=0.40245 A3+A4<=3377422/11048895 (0.30568) A5+A6+A11<=3377422/3682965 (0.91704) u<=0.915003
+  K=40: A1<=0.28506 A2<=0.31075 A3+A4<=334/1573 (0.21234) A5+A6+A11<=1002/1573 (0.63700) u<=0.806211
+  K=41: A1<=0.18368 A2<=0.21926 A3+A4<=1629266/13174161 (0.12368) A5+A6+A11<=1629266/4391387 (0.37102) u<=0.680530
+  K=42: A1<=0.06807 A2<=0.11990 A3+A4<=2014/51183 (0.03935) A5+A6+A11<=2014/17061 (0.11805) u<=0.510601
+[PASS] Theorem 2: 6 1-check LP exclusions (42 exact integer Farkas certificates)
+[PASS] Theorem 3: 86/86 profiles enumerated; 76 pure + 76 general (761 subintervals) exact Farkas certificates
+  Pure excluded (/86):    K=33:54 K=34:54 K=35:56 K=36:58 K=37:58 K=38:68 K=39:68 K=40:71 K=41:76
+  General excluded (/86): K=33:45 K=34:45 K=35:45 K=36:50 K=37:55 K=38:57 K=39:67 K=40:70 K=41:76 K=42:76
+[PASS] Theorem 4 & witnesses: w4_minw=4 w5_minw=5 c2_profiles=3
+  K=32 witness profile=[0, 3, 4, 4, 0] weights=[7, 7, 8] (32S0,32S1)=(0,16) -> excl_pure_K=41 excl_gen_K=41
+  K=32 witness profile=[6, 1, 1, 1, 2] weights=[8, 8, 8] (32S0,32S1)=(0,30) -> excl_pure_K=33 excl_gen_K=41
+  K=32 witness profile=[4, 1, 2, 2, 2] weights=[7, 7, 8] (32S0,32S1)=(0,16) -> excl_pure_K=33 excl_gen_K=39
+SUMMARY_JSON {"audit_empty_zero": 205, "audit_invalid": 0, "audit_k32_c2_total": 9, "audit_k32_distinct_classes": 210, "audit_k32_linear": 126, "audit_k32_nonlin": 320, "audit_k32_total": 446, "audit_valid_codes": 1843, "problem": "PC-90329", "status": "PASS", "theorem1_k33_a2_ub": "1.05665", "theorem1_k33_a34_exact": "5989282/6055929", "theorem1_k33_a5611_exact": "5989282/2018643", "theorem1_k38_pure_h_exact": "18/19", "theorem1_k39_a5611_exact": "3377422/3682965", "theorem2_farkas_subintervals": 42, "theorem2_one_check_exclusions": 6, "theorem3_gen_certs": 76, "theorem3_gen_excluded": {"33": 45, "34": 45, "35": 45, "36": 50, "37": 55, "38": 57, "39": 67, "40": 70, "41": 76, "42": 76}, "theorem3_gen_subintervals": 761, "theorem3_pure_certs": 76, "theorem3_pure_excluded": {"33": 54, "34": 54, "35": 56, "36": 58, "37": 58, "38": 68, "39": 68, "40": 71, "41": 76}, "theorem3_total_profiles": 86}
