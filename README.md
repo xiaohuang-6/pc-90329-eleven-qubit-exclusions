@@ -31,10 +31,10 @@ This package goes strictly beyond the previously accepted partial result [Issue 
    - **15/16** CSS-like (`a = 0`) profiles are excluded at `K >= 33` (both pure and unrestricted); the sole survivor `[0,3,4,4,0]` (`[7,7,8]`, witnessed at `K = 32`) is excluded at `K >= 41`.
    - Only **10/86** profiles survive at `K = 41` pure / `K = 42` unrestricted.
 
-4. **Theorem 4 (Odd-`K` skew-symmetric shadow bound, CWS combinatorial shadow identity & 2048-sample audit):**
+4. **Theorem 4 (Odd-`K` skew-symmetric shadow bound, graph-state CWS shadow specialization, parity dichotomy, & reproducible 2048-sample audit):**
    - For every odd `K` on `n = 11`, `M_0 = V^T Y^{otimes 11} V` is skew-symmetric and singular with singular values in `[0, 1]`, giving `K S_0 <= (K-1)/K` unconditionally.
-   - For every standard-form CWS code of dimension `K >= 33`, `K^2 S_0 = |C cap (C + c_S)|`, `K^2 S_1 = sum_{e in E_1} |C cap (C + c_S + syn(e))|`, and `c_S != 0` by the handshaking lemma on odd `n = 11`. Thus `K f in [0, K]` is an even integer whenever `c_S not in E_1`, and `K f = K` (`S_0 = 0`, `K^2 H(A) = K(416 - 10K)`) whenever `c_S in E_1`.
-   - Audited 2048 random-graph greedy CWS samples (`p = 0.2..0.9`, 256 per `p`): `1843` valid CWS codes, `205` empty (`K = 0`), `0` invalid, `446` distinct `K = 32` codes (`126` stabilizer, `320` nonadditive, `210` enumerator classes; `9` with exactly 2 independent checks across 3 profiles; `446/446` pure and passing the exact combinatorial shadow identity), with explicit `w=4`, `w=5`, and 2-check `K = 32` sharpness witnesses re-verified inside `verify.py`.
+   - Specializing the unnormalized coset-distance count of Lai, Tseng, and Yu ([arXiv:2311.07111v2](https://arxiv.org/abs/2311.07111v2), Theorem 32 and Eq. (53)) to standard-form graph-state CWS codes yields `K^2 S_0 = |C cap (C + c_S)|` and `K^2 S_1 = sum_{e in E_1} |C cap (C + c_S + syn(e))|` (integer pairs `(K^2 S_0, K^2 S_1)`; divide by `K` to obtain `(K S_0, K S_1)`). Separately, on odd `n = 11`, the handshaking lemma gives `c_S != 0` and `wt(g_x) = x . c_S (mod 2)`, so for any `K >= 33` CWS code (pure by `#3428`), `K f = K^2(S_0 + S_1) in [0, K]` is an even integer whenever `c_S not in E_1`, and `K f = K` (`K^2 S_0 = 0`, `K^2 S_1 = K`, `K^2 H(A) = K(416 - 10K)`) whenever `c_S in E_1`.
+   - All 8 scrubbed random-graph greedy CWS sample shards (`p = 0.2..0.9`, 256 per `p`, 2048 total) are bundled in `data/pc90329_cws_shards.json.gz` (136.5 KiB) and re-audited from scratch inside `verify.py`: `1843` valid CWS codes, `205` empty (`K = 0`), `0` invalid, `446` `K = 32` codes — verified to be `446` distinct labeled graphs `G`, `446` distinct word sets `C`, and **`446` distinct exact code subspaces (orthogonal projectors `P_Q`)** (`126` stabilizer, `320` nonadditive, `210` distinct `(A_enumerator, #checks, is_linear)` invariant classes; `9` with 2 independent checks across 3 profiles; `446/446` pure and passing the graph-state shadow overlap identity; `14/446` with `c_S in E_1` and `288/446` others attaining `(K^2 S_0, K^2 S_1) = (0, 32)`, i.e., `(32 S_0, 32 S_1) = (0, 1)`). All 5 scrubbed `K = 32` sharpness witnesses in `data/pc90329_certs.json.gz` match entries in the shards and are re-verified directly inside `verify.py`.
 
 ## Verification
 
@@ -44,16 +44,17 @@ Requires **Python 3.10+ standard library only** (no external packages, no solver
 sh verify.sh
 ```
 
-Expected: exit code `0`, runtime ~28 s, output byte-identical to `check_output.txt`, ending with `SUMMARY_JSON {..., "status": "PASS", ...}`.
+Expected: exit code `0`, runtime ~31 s, output byte-identical to `check_output.txt`, ending with `SUMMARY_JSON {..., "status": "PASS", ...}`.
 
 ## Files
 
 - `README.md` — this summary and reproduction instructions
 - `proof.md` — complete self-contained proofs, full 86-profile table, audit summary, and references
-- `verify.py` — pure-stdlib exact rational/integer certificate & witness verifier
+- `verify.py` — pure-stdlib exact rational/integer certificate, witness, and 2048-sample shard verifier
 - `verify.sh` — single-threaded strict launcher (`python3 -IS -W error`)
 - `check_output.txt` — exact stdout of `sh verify.sh`
 - `data/pc90329_certs.json.gz` — scrubbed certificate & `K = 32` witness bundle (25.3 KB, SHA-256 `ea06e53f4201200004792dabb7739235b30d6f0bf50b2dc8050603d98d7bf9b9`)
+- `data/pc90329_cws_shards.json.gz` — scrubbed 8-shard greedy random-graph CWS sample bundle (139,773 bytes, SHA-256 `af6b0c5fd8c372ff3accf353024292efabbd8dbf0d206d427bfd67dc0f45ad56`)
 - `log.md` — derivation, self-audit fixes, literature verification, and validation log
 - `candidate.json` — structured result metadata
 

@@ -3,7 +3,7 @@
   "problem_number": 90329,
   "claim_type": "partial_result",
   "title": "Separated shadow-overlap bounds, exact weight-5 check exclusion (K>=38), complete 86-profile two-check classification, and CWS shadow audit for eleven-qubit distance-three quantum codes",
-  "summary": "Establishes four verified theorems extending accepted Issue #3428 (PC-90329 remains open: 32 <= K_max^(2)(11,3) <= 42, K_max,pure^(2)(11,3) <= 41, K_CWS <= 40). Theorem 1 proves the Gram-matrix separated shadow-overlap inequality (1 + ||c_sigma||^2/mu_sub) K S_0 + K S_1/mu_sub <= 1 (implying K S_0 + K S_1/mu <= 1 and f <= mu), optimal gamma_K-weighted 11-site Cauchy-Schwarz bounds, and exact closed-form unimodal bounds on A_1 and A_2, yielding A_3+A_4 <= 5989282/6055929 (<= 0.98900), A_5+A_6+A_11 <= 5989282/2018643 (<= 2.96699 < 3), and A_2 <= 1.05665 at K>=33 (2.54x tighter than #3428's 51/19), A_2 <= 0.92943 < 1 at K>=34, A_1 <= 0.85813 < 1 at K>=35, A_5+A_6+A_11 <= 80194/43263 (<= 1.85364 < 2) at K>=36, H(A) <= 18/19 < 1 for pure codes at K>=38, and A_5+A_6+A_11 <= 3377422/3682965 (<= 0.91704 < 1) for unrestricted codes at K>=39 (excluding all Pauli checks of weight {1,2,3,4,5,6,11}). Theorem 2 refines G_1 to the active single-check sector (retaining A_{(1,0,0)} for odd w) and certifies 6 one-check LP exclusions via 42 exact integer Farkas dual certificates over contiguous rational covers, excluding weight-5 checks in all unrestricted codes with K>=38 (K=37 feasible), w=5,6,11 pure at K>=38, w=4 unrestricted at K>=33, and w=3 unrestricted at K>=32. Theorem 3 classifies all 86 two-check profiles (a,b1,b2,b3,c) with w_i>=5 via exact 5-block MacWilliams/shadow LPs and 76 pure + 76 general (761 subintervals) exact integer Farkas dual certificates, excluding 54/86 pure and 45/86 unrestricted at K>=33 up to 76/86 pure at K>=41 and 76/86 unrestricted at K>=41,42 (all 31/31 c>=2 profiles excluded pure at K>=33 and unrestricted at K>=41; 15/16 CSS-like a=0 profiles excluded at K>=33 pure and unrestricted). Theorem 4 proves the odd-K bound K S_0 <= (K-1)/K from skew-symmetry of V^T Y^{otimes 11} V, establishes the exact CWS combinatorial shadow identity and parity dichotomy for K f, and audits 2048 random-graph greedy CWS samples (1843 valid, 0 invalid, 446 distinct K=32 codes incl. 320 nonadditive and 9 two-check codes).",
+  "summary": "Establishes four verified theorems extending accepted Issue #3428 (PC-90329 remains open: 32 <= K_max^(2)(11,3) <= 42, K_max,pure^(2)(11,3) <= 41, K_CWS <= 40). Theorem 1 proves the Gram-matrix separated shadow-overlap inequality (1 + ||c_sigma||^2/mu_sub) K S_0 + K S_1/mu_sub <= 1 (implying K S_0 + K S_1/mu <= 1 and f <= mu), optimal gamma_K-weighted 11-site Cauchy-Schwarz bounds, and exact closed-form unimodal bounds on A_1 and A_2, yielding A_3+A_4 <= 5989282/6055929 (<= 0.98900), A_5+A_6+A_11 <= 5989282/2018643 (<= 2.96699 < 3), and A_2 <= 1.05665 at K>=33 (2.54x tighter than #3428's 51/19), A_2 <= 0.92943 < 1 at K>=34, A_1 <= 0.85813 < 1 at K>=35, A_5+A_6+A_11 <= 80194/43263 (<= 1.85364 < 2) at K>=36, H(A) <= 18/19 < 1 for pure codes at K>=38, and A_5+A_6+A_11 <= 3377422/3682965 (<= 0.91704 < 1) for unrestricted codes at K>=39 (excluding all Pauli checks of weight {1,2,3,4,5,6,11}). Theorem 2 refines G_1 to the active single-check sector (retaining A_{(1,0,0)} for odd w) and certifies 6 one-check LP exclusions via 42 exact integer Farkas dual certificates over contiguous rational covers, excluding weight-5 checks in all unrestricted codes with K>=38 (K=37 feasible), w=5,6,11 pure at K>=38, w=4 unrestricted at K>=33, and w=3 unrestricted at K>=32. Theorem 3 classifies all 86 two-check profiles (a,b1,b2,b3,c) with w_i>=5 via exact 5-block MacWilliams/shadow LPs and 76 pure + 76 general (761 subintervals) exact integer Farkas dual certificates, excluding 54/86 pure and 45/86 unrestricted at K>=33 up to 76/86 pure at K>=41 and 76/86 unrestricted at K>=41,42 (all 31/31 c>=2 profiles excluded pure at K>=33 and unrestricted at K>=41; 15/16 CSS-like a=0 profiles excluded at K>=33 pure and unrestricted). Theorem 4 proves the odd-K bound K S_0 <= (K-1)/K from skew-symmetry of V^T Y^{otimes 11} V, specializes the unnormalized coset-distance count of Lai, Tseng, and Yu (arXiv:2311.07111v2, Theorem 32 and Eq. (53)) to graph-state CWS codes to express integer overlap pairs (K^2 S_0, K^2 S_1) (dividing by K gives (K S_0, K S_1)), derives the additional odd-n c_S != 0 and K f parity dichotomy results, and bundles/reproduces all 8 CWS sample shards (2048 samples: 1843 valid, 0 invalid, 446 distinct graphs/word sets/exact code-subspace projectors at K=32 incl. 320 nonadditive and 9 two-check codes).",
   "scope_note": "Partial result: existence of an unrestricted ((11,33,3))_2 quantum code remains open (32 <= K_max^(2)(11,3) <= 42, K_pure <= 41, K_CWS <= 40). Extends accepted Issue #3428 and complements arXiv:2603.19901 without duplicating their main theorems.",
   "key_results": {
     "theorem1_bounds_outward_rounded": {
@@ -53,11 +53,18 @@
       "empty_zero": 205,
       "invalid": 0,
       "k32_total": 446,
+      "k32_distinct_graphs": 446,
+      "k32_distinct_words": 446,
+      "k32_distinct_projectors": 446,
       "k32_linear": 126,
       "k32_nonlin": 320,
       "k32_distinct_classes": 210,
       "k32_c2_total": 9,
-      "certs_bundle_sha256": "ea06e53f4201200004792dabb7739235b30d6f0bf50b2dc8050603d98d7bf9b9"
+      "k32_cs_in_e1": 14,
+      "k32_cs_not_in_e1_032": 288,
+      "k32_shadow_pairs_distinct": 21,
+      "certs_bundle_sha256": "ea06e53f4201200004792dabb7739235b30d6f0bf50b2dc8050603d98d7bf9b9",
+      "shards_bundle_sha256": "af6b0c5fd8c372ff3accf353024292efabbd8dbf0d206d427bfd67dc0f45ad56"
     }
   },
   "prior_issue_check": {
@@ -80,13 +87,15 @@
     "https://arxiv.org/abs/1907.04537",
     "https://doi.org/10.1109/TIT.2008.2008136",
     "https://doi.org/10.4153/CJM-1961-059-8",
+    "https://doi.org/10.1109/TIT.2024.3433550",
+    "https://arxiv.org/abs/2311.07111v2",
     "https://github.com/OpenRSI-Foundation/physics-commons/issues/3428",
     "https://github.com/OpenRSI-Foundation/physics-commons/issues/3037"
   ],
   "verification": {
     "command": "sh verify.sh",
     "exit_code": 0,
-    "runtime_seconds": 28.0,
+    "runtime_seconds": 31.2,
     "python_deps": "stdlib only (Python 3.10+)",
     "status": "PASS"
   }

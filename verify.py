@@ -14,6 +14,7 @@ Verifies:
 
 No external packages required (Python 3.10+ standard library only).
 """
+from collections import Counter
 import decimal
 from decimal import Decimal, localcontext, ROUND_CEILING, ROUND_FLOOR
 from fractions import Fraction
@@ -21,6 +22,7 @@ import gzip
 import json
 from math import comb
 import os
+import statistics
 import sys
 
 if not __debug__:
@@ -28,6 +30,7 @@ if not __debug__:
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(HERE, "data", "pc90329_certs.json.gz")
+SHARDS_PATH = os.path.join(HERE, "data", "pc90329_cws_shards.json.gz")
 D_HILB = 2048
 N_QUBITS = 11
 
@@ -299,6 +302,8 @@ def build_one_check_int(w, K, pure=False, t_bounds=None):
                 rs = row_comb(up, vp, rp, True)
                 A_ub.append([-val for val in rs]); b_ub.append(0)
 
+    # row_comb(..., sign_wt=True) computes D * S_tau (unnormalized by D = 2048).
+    # Thus K * s0_int <= D encodes Lemma 1.1's K * S_0 <= 1.
     s0_int = row_comb(0, 0, 0, True)
     s1_int = [0] * nvars
     for (up, vp) in tw:
@@ -310,8 +315,10 @@ def build_one_check_int(w, K, pure=False, t_bounds=None):
     A_ub.append([K * v for v in s0_int]); b_ub.append(D)
 
     if pure:
+        # Pure code (mu = 1): K * (S_0 + S_1) <= 1, cleared to K * (D*S_0 + D*S_1) <= D.
         A_ub.append([K * (s0_int[j] + s1_int[j]) for j in range(nvars)]); b_ub.append(D)
     else:
+        # Unrestricted: K * (S_0 + S_1 / (1 + t_1)) <= 1, cleared to K * (p1*D*S_0 + q1*D*S_1) <= D*p1.
         t0, t1 = t_bounds
         f1 = 1 + t1
         p1, q1 = f1.numerator, f1.denominator
@@ -447,6 +454,7 @@ def build_two_check_base_int(a, b1, b2, b3, c, K, pure=True):
                             rs = row_comb(rep, True)
                             A_ub.append([-v for v in rs]); b_ub.append(0)
 
+    # s0_int = D * S_0, s1_int = D * S_1; K * s0_int <= D encodes K * S_0 <= 1 (Lemma 1.1).
     s0_int = row_comb(st0, True) if (w1 % 2 == 0 and w2 % 2 == 0) else [0] * nvars
     s1_int = [0] * nvars
     for sa in ta:
@@ -464,6 +472,7 @@ def build_two_check_base_int(a, b1, b2, b3, c, K, pure=True):
     A_ub.append([K * v for v in s0_int]); b_ub.append(D)
 
     if pure:
+        # Pure code (mu = 1): K * (S_0 + S_1) <= 1, cleared to K * (D*S_0 + D*S_1) <= D.
         A_ub.append([K * (s0_int[j] + s1_int[j]) for j in range(nvars)]); b_ub.append(D)
         return nvars, A_eq, b_eq, A_ub, b_ub, None
 
@@ -512,6 +521,7 @@ def build_two_check_base_int(a, b1, b2, b3, c, K, pure=True):
 
 
 def with_t_bounds(base_Au, base_bu, aux, t0, t1):
+    # s0_int = D * S_0, s1_int = D * S_1; r1 encodes K * (S_0 + S_1 / (1 + t_1)) <= 1.
     s0_int, s1_int, u2_num, denom_u, K, D = aux
     nvars = len(s0_int)
     f1 = 1 + t1
@@ -585,6 +595,7 @@ def verify_cws_witness(rec):
             xs[step + k] = xs[k] ^ hb
             zs[step + k] = zs[k] ^ gb
     A_unnorm = [0] * 12
+    sum_y2 = 0
     checks = []
     min_w = 99
     for m in range(N):
@@ -595,11 +606,13 @@ def verify_cws_witness(rec):
             y += -1 if (xm & w).bit_count() & 1 else 1
         if wt in (1, 2):
             assert y == 0
+        sum_y2 += y * y
         A_unnorm[wt] += y * y
         if m != 0 and abs(y) == K:
             checks.append(m)
             if wt < min_w:
                 min_w = wt
+    assert sum_y2 == N * K  # Parseval: Tr(P^2) = K
     # GF(2) rank of checks
     basis = []
     for m in checks:
@@ -610,8 +623,11 @@ def verify_cws_witness(rec):
         if v:
             basis.append(v)
             basis.sort(reverse=True)
-    # Verify exact combinatorial shadow identity
+    # Verify exact graph-state shadow overlap identity (specialization of Lai-Tseng-Yu Theorem 32, Eq. (53)):
+    # Since A_unnorm[i] = K^2 * A_i, (s0c, s1c) = (K^2 * S_0, K^2 * S_1) = (1024 * S_0, 1024 * S_1) for K = 32;
+    # dividing by K = 32 gives (32 * S_0, 32 * S_1) = (K * S_0, K * S_1).
     cS = sum((((1 + graph[i].bit_count()) & 1) << i) for i in range(n))
+    assert cS != 0
     wset = set(words)
     eset = set(e)
     s0c = sum(1 for w in wset if (w ^ cS) in wset)
@@ -620,6 +636,7 @@ def verify_cws_witness(rec):
     num1 = sum((-1 if i % 2 else 1) * (33 - 4 * i) * A_unnorm[i] for i in range(12))
     assert num0 % N == 0 and num1 % N == 0
     assert s0c == num0 // N and s1c == num1 // N
+    assert s0c + s1c <= K  # Pure code: K * (S_0 + S_1) <= 1
     prof = None
     if len(basis) == 2:
         assert len(checks) == 3
@@ -636,6 +653,194 @@ def verify_cws_witness(rec):
             else: aa += 1
         prof = [aa] + sorted((b1, b2, b3)) + [cc]
     return len(basis), min_w, s0c, s1c, prof, A_unnorm
+
+
+def audit_cws_shards(shards_path, expected_audit):
+    """Exhaustive pure-stdlib audit of all 8 bundled CWS shards (2048 samples)."""
+    with gzip.open(shards_path, "rt", encoding="utf-8") as f:
+        shards = json.load(f)
+    assert len(shards) == 8
+    n = N_QUBITS; N = D_HILB
+    h = [1 << i for i in range(n)]
+    k_dist = Counter()
+    valid = empty = invalid = 0
+    per_p = []
+    k32_graphs = set()
+    k32_words = set()
+    k32_gw = set()
+    k32_projectors = set()
+    k32_pure = 0
+    k32_shadow_ok = 0
+    k32_lin = 0
+    k32_nonlin = 0
+    k32_classes = set()
+    k32_check_dims = Counter()
+    k32_min_w = Counter()
+    k32_c2_profiles = Counter()
+    k32_shadow = Counter()
+    k32_cs_in_e1 = 0
+    k32_cs_not_in_e1_032 = 0
+
+    for idx, shard in enumerate(shards):
+        assert shard["task"] == idx and shard["p"] == round((idx + 2) / 10, 1)
+        samples = shard["samples"]
+        assert len(samples) == 256
+        ks = []
+        emp = k31 = k32n = 0
+        for rec in samples:
+            K = rec["K"]
+            assert type(K) is int and K >= 0
+            k_dist[K] += 1
+            if K == 0:
+                empty += 1
+                emp += 1
+                continue
+            graph = rec["graph"]
+            words = rec["words"]
+            assert len(graph) == n and len(words) == K and len(set(words)) == K and words[0] == 0
+            for i in range(n):
+                assert ((graph[i] >> i) & 1) == 0
+                for j in range(n):
+                    assert ((graph[i] >> j) & 1) == ((graph[j] >> i) & 1)
+            e = h + list(graph) + [h[i] ^ graph[i] for i in range(n)]
+            assert len(set(e)) == 33 and 0 not in e
+            all_syn = {w ^ err for w in words for err in ([0] + e)}
+            if len(all_syn) != 34 * K:
+                invalid += 1
+                continue
+            valid += 1
+            ks.append(K)
+            if K == 31:
+                k31 += 1
+            if K == 32:
+                k32n += 1
+                gt = tuple(graph)
+                wt_t = tuple(sorted(words))
+                k32_graphs.add(gt)
+                k32_words.add(wt_t)
+                k32_gw.add((gt, wt_t))
+                # Graph-state stabilizer elements g_x = (-1)^{q_G(x)} Z^{A_G x} X^x
+                # give exact Pauli expansion Tr(P_Q Z^b X^x) = walsh(x) (-1)^{q_G(x)} delta_{b, A_G x}.
+                xs = [0] * N; zs = [0] * N; qs = [0] * N
+                for b in range(n):
+                    step = 1 << b
+                    hb = 1 << b
+                    gb = graph[b]
+                    for k in range(step):
+                        xk = xs[k]
+                        xs[step + k] = xk ^ hb
+                        zs[step + k] = zs[k] ^ gb
+                        qs[step + k] = qs[k] ^ ((gb & xk).bit_count() & 1)
+                A_unnorm = [0] * 12
+                sum_y2 = 0
+                checks = []
+                min_w = 99
+                proj_sig = []
+                for m in range(N):
+                    xm = xs[m]
+                    y = 0
+                    for w in words:
+                        y += -1 if (xm & w).bit_count() & 1 else 1
+                    if y:
+                        proj_sig.append((xm, zs[m], qs[m], y))
+                    wt_m = (xm | zs[m]).bit_count()
+                    if wt_m in (1, 2):
+                        assert y == 0
+                    sum_y2 += y * y
+                    A_unnorm[wt_m] += y * y
+                    if m != 0 and abs(y) == 32:
+                        checks.append(m)
+                        if wt_m < min_w:
+                            min_w = wt_m
+                assert sum_y2 == N * K  # Parseval: Tr(P_Q^2) = K
+                k32_projectors.add(tuple(proj_sig))
+                if A_unnorm[1] == 0 and A_unnorm[2] == 0:
+                    k32_pure += 1
+                wset = set(words)
+                is_lin = all((a ^ b) in wset for a in words for b in words)
+                if is_lin:
+                    k32_lin += 1
+                else:
+                    k32_nonlin += 1
+                basis = []
+                for m in checks:
+                    v = m
+                    for bv in basis:
+                        if (v ^ bv) < v:
+                            v ^= bv
+                    if v:
+                        basis.append(v)
+                        basis.sort(reverse=True)
+                rk = len(basis)
+                k32_check_dims[rk] += 1
+                k32_min_w[min_w] += 1
+                k32_classes.add((tuple(A_unnorm), len(checks), is_lin))
+                cS = sum((((1 + graph[i].bit_count()) & 1) << i) for i in range(n))
+                assert cS != 0
+                eset = set(e)
+                s0c = sum(1 for w in wset if (w ^ cS) in wset)
+                s1c = sum(1 for w in wset for ev in eset if (w ^ cS ^ ev) in wset)
+                num0 = sum((-1 if i % 2 else 1) * A_unnorm[i] for i in range(12))
+                num1 = sum((-1 if i % 2 else 1) * (33 - 4 * i) * A_unnorm[i] for i in range(12))
+                assert num0 % N == 0 and num1 % N == 0
+                assert s0c == num0 // N and s1c == num1 // N
+                assert s0c % 2 == 0 and s1c % 2 == 0 and s0c + s1c <= 32
+                k32_shadow_ok += 1
+                k32_shadow[(s0c, s1c)] += 1
+                if cS in eset:
+                    k32_cs_in_e1 += 1
+                    assert (s0c, s1c) == (0, 32)
+                elif (s0c, s1c) == (0, 32):
+                    k32_cs_not_in_e1_032 += 1
+                if rk == 2:
+                    assert len(checks) == 3
+                    s1 = (xs[checks[0]], zs[checks[0]])
+                    s2 = (xs[checks[1]], zs[checks[1]])
+                    aa = b1 = b2 = b3 = cc = 0
+                    for q in range(n):
+                        p1 = ((s1[0] >> q) & 1, (s1[1] >> q) & 1)
+                        p2 = ((s2[0] >> q) & 1, (s2[1] >> q) & 1)
+                        if p1 == (0, 0) and p2 == (0, 0): cc += 1
+                        elif p1 != (0, 0) and p2 == (0, 0): b1 += 1
+                        elif p1 == (0, 0) and p2 != (0, 0): b2 += 1
+                        elif p1 == p2: b3 += 1
+                        else: aa += 1
+                    k32_c2_profiles[tuple([aa] + sorted((b1, b2, b3)) + [cc])] += 1
+        per_p.append((shard["p"], emp, min(ks), float(statistics.median(ks)), max(ks), k31, k32n))
+
+    assert valid + empty + invalid == 2048
+    assert valid == expected_audit["valid_codes"] == 1843
+    assert empty == expected_audit["empty_zero"] == 205
+    assert invalid == expected_audit["invalid"] == 0
+    assert {str(k): v for k, v in sorted(k_dist.items())} == expected_audit["K_dist"]
+    assert k_dist[32] == expected_audit["k32_total"] == 446
+    assert len(k32_graphs) == 446 and len(k32_words) == 446 and len(k32_gw) == 446
+    assert len(k32_projectors) == 446
+    assert k32_pure == 446 and k32_shadow_ok == 446
+    assert k32_lin == expected_audit["k32_linear"] == 126
+    assert k32_nonlin == expected_audit["k32_nonlin"] == 320
+    assert len(k32_classes) == expected_audit["k32_distinct_classes"] == 210
+    assert {str(k): v for k, v in sorted(k32_check_dims.items())} == expected_audit["k32_check_dims"]
+    assert {str(k): v for k, v in sorted(k32_min_w.items())} == expected_audit["k32_min_check_weight"]
+    assert sum(k32_c2_profiles.values()) == expected_audit["k32_c2_total"] == 9
+    assert dict(k32_c2_profiles) == {(0, 3, 4, 4, 0): 3, (6, 1, 1, 1, 2): 5, (4, 1, 2, 2, 2): 1}
+    top10 = [[[a, b], c] for (a, b), c in k32_shadow.most_common(10)]
+    assert top10 == expected_audit["k32_shadow_counts_top10"]
+    assert k32_cs_in_e1 == 14 and k32_cs_not_in_e1_032 == 288
+    # Confirm all 5 bundled witnesses match entries in the 8 shards
+    for wrec in [expected_audit["k32_w4_witness"], expected_audit["k32_w5_witness"]] + expected_audit["k32_c2_witnesses"]:
+        assert (tuple(wrec["graph"]), tuple(sorted(wrec["words"]))) in k32_gw
+    return {
+        "per_p": per_p,
+        "distinct_graphs": len(k32_graphs),
+        "distinct_words": len(k32_words),
+        "distinct_projectors": len(k32_projectors),
+        "shadow_pairs_distinct": len(k32_shadow),
+        "top10": k32_shadow.most_common(10),
+        "cs_in_e1": k32_cs_in_e1,
+        "cs_not_in_e1_032": k32_cs_not_in_e1_032,
+        "c2_profiles": dict(sorted(k32_c2_profiles.items())),
+    }
 
 
 def main():
@@ -720,7 +925,7 @@ def main():
     print(f"  Pure excluded (/86):    " + " ".join(f"K={k}:{pure_cnt[k]}" for k in range(33, 42)))
     print(f"  General excluded (/86): " + " ".join(f"K={k}:{gen_cnt[k]}" for k in range(33, 43)))
 
-    # 4. Theorem 4 & K=32 witness checks
+    # 4. Theorem 4, K=32 witness checks, & full 8-shard reproducible audit
     au = data["audit"]
     assert au["total_samples"] == 2048 and au["valid_codes"] == 1843 and au["empty_zero"] == 205 and au["invalid"] == 0
     assert au["k32_total"] == au["k32_linear"] + au["k32_nonlin"] == 446
@@ -733,12 +938,21 @@ def main():
         assert nc == 2 and prof == wrec["profile"] and mw == wrec["weights"][0]
         c2_checked.append((prof, wrec["weights"], s0c, s1c))
     assert len(c2_checked) == 3
+    sh_audit = audit_cws_shards(SHARDS_PATH, au)
     print(f"[PASS] Theorem 4 & witnesses: w4_minw={w4_res[1]} w5_minw={w5_res[1]} c2_profiles={len(c2_checked)}")
+    for lbl, res in (("w4", w4_res), ("w5", w5_res)):
+        s0c, s1c = res[2], res[3]
+        print(f"  K=32 witness {lbl} min_w={res[1]} (K^2S0,K^2S1)=({s0c},{s1c}) (32S0,32S1)=({Fraction(s0c,32)},{Fraction(s1c,32)})")
     for prof, ws, s0c, s1c in c2_checked:
         key = ",".join(str(x) for x in prof)
         kp = data["two_check_pure_certs"][key]["K"] if key in data["two_check_pure_certs"] else None
         kg = data["two_check_gen_certs"][key]["K"] if key in data["two_check_gen_certs"] else None
-        print(f"  K=32 witness profile={prof} weights={ws} (32S0,32S1)=({s0c},{s1c}) -> excl_pure_K={kp} excl_gen_K={kg}")
+        print(f"  K=32 witness profile={prof} weights={ws} (K^2S0,K^2S1)=({s0c},{s1c}) (32S0,32S1)=({Fraction(s0c,32)},{Fraction(s1c,32)}) -> excl_pure_K={kp} excl_gen_K={kg}")
+    print(f"[PASS] 8-shard CWS audit (2048 samples): valid=1843 empty=205 invalid=0 K32=446 (graphs={sh_audit['distinct_graphs']}, words={sh_audit['distinct_words']}, projectors={sh_audit['distinct_projectors']}, classes=210, cS_in_E1={sh_audit['cs_in_e1']}, cS_out_032={sh_audit['cs_not_in_e1_032']}, shadow_pairs={sh_audit['shadow_pairs_distinct']})")
+    for pv, emp, mink, medk, maxk, k31, k32n in sh_audit["per_p"]:
+        print(f"  p={pv:.1f}: empty={emp} minK={mink} medK={medk:.1f} maxK={maxk} K31={k31} K32={k32n}")
+    print("  Top 10 (K^2S0,K^2S1) [divide by 32 for (32S0,32S1)]: " + " ".join(f"({a},{b}):{c}" for (a, b), c in sh_audit["top10"]))
+    print("  2-check profiles (9 total): " + " ".join(f"{list(p)}:{c}" for p, c in sh_audit["c2_profiles"].items()))
 
     # 5. Summary JSON
     summary = {
@@ -761,10 +975,16 @@ def main():
         "audit_empty_zero": au["empty_zero"],
         "audit_invalid": au["invalid"],
         "audit_k32_total": au["k32_total"],
+        "audit_k32_distinct_graphs": sh_audit["distinct_graphs"],
+        "audit_k32_distinct_words": sh_audit["distinct_words"],
+        "audit_k32_distinct_projectors": sh_audit["distinct_projectors"],
         "audit_k32_linear": au["k32_linear"],
         "audit_k32_nonlin": au["k32_nonlin"],
         "audit_k32_distinct_classes": au["k32_distinct_classes"],
         "audit_k32_c2_total": au["k32_c2_total"],
+        "audit_k32_cs_in_e1": sh_audit["cs_in_e1"],
+        "audit_k32_cs_not_in_e1_032": sh_audit["cs_not_in_e1_032"],
+        "audit_k32_shadow_pairs_distinct": sh_audit["shadow_pairs_distinct"],
     }
     print("SUMMARY_JSON " + json.dumps(summary, sort_keys=True))
 

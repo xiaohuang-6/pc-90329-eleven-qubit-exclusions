@@ -14,7 +14,20 @@
   Pure excluded (/86):    K=33:54 K=34:54 K=35:56 K=36:58 K=37:58 K=38:68 K=39:68 K=40:71 K=41:76
   General excluded (/86): K=33:45 K=34:45 K=35:45 K=36:50 K=37:55 K=38:57 K=39:67 K=40:70 K=41:76 K=42:76
 [PASS] Theorem 4 & witnesses: w4_minw=4 w5_minw=5 c2_profiles=3
-  K=32 witness profile=[0, 3, 4, 4, 0] weights=[7, 7, 8] (32S0,32S1)=(0,16) -> excl_pure_K=41 excl_gen_K=41
-  K=32 witness profile=[6, 1, 1, 1, 2] weights=[8, 8, 8] (32S0,32S1)=(0,30) -> excl_pure_K=33 excl_gen_K=41
-  K=32 witness profile=[4, 1, 2, 2, 2] weights=[7, 7, 8] (32S0,32S1)=(0,16) -> excl_pure_K=33 excl_gen_K=39
-SUMMARY_JSON {"audit_empty_zero": 205, "audit_invalid": 0, "audit_k32_c2_total": 9, "audit_k32_distinct_classes": 210, "audit_k32_linear": 126, "audit_k32_nonlin": 320, "audit_k32_total": 446, "audit_valid_codes": 1843, "problem": "PC-90329", "status": "PASS", "theorem1_k33_a2_ub": "1.05665", "theorem1_k33_a34_exact": "5989282/6055929", "theorem1_k33_a5611_exact": "5989282/2018643", "theorem1_k38_pure_h_exact": "18/19", "theorem1_k39_a5611_exact": "3377422/3682965", "theorem2_farkas_subintervals": 42, "theorem2_one_check_exclusions": 6, "theorem3_gen_certs": 76, "theorem3_gen_excluded": {"33": 45, "34": 45, "35": 45, "36": 50, "37": 55, "38": 57, "39": 67, "40": 70, "41": 76, "42": 76}, "theorem3_gen_subintervals": 761, "theorem3_pure_certs": 76, "theorem3_pure_excluded": {"33": 54, "34": 54, "35": 56, "36": 58, "37": 58, "38": 68, "39": 68, "40": 71, "41": 76}, "theorem3_total_profiles": 86}
+  K=32 witness w4 min_w=4 (K^2S0,K^2S1)=(0,32) (32S0,32S1)=(0,1)
+  K=32 witness w5 min_w=5 (K^2S0,K^2S1)=(0,32) (32S0,32S1)=(0,1)
+  K=32 witness profile=[0, 3, 4, 4, 0] weights=[7, 7, 8] (K^2S0,K^2S1)=(0,16) (32S0,32S1)=(0,1/2) -> excl_pure_K=41 excl_gen_K=41
+  K=32 witness profile=[6, 1, 1, 1, 2] weights=[8, 8, 8] (K^2S0,K^2S1)=(0,30) (32S0,32S1)=(0,15/16) -> excl_pure_K=33 excl_gen_K=41
+  K=32 witness profile=[4, 1, 2, 2, 2] weights=[7, 7, 8] (K^2S0,K^2S1)=(0,16) (32S0,32S1)=(0,1/2) -> excl_pure_K=33 excl_gen_K=39
+[PASS] 8-shard CWS audit (2048 samples): valid=1843 empty=205 invalid=0 K32=446 (graphs=446, words=446, projectors=446, classes=210, cS_in_E1=14, cS_out_032=288, shadow_pairs=21)
+  p=0.2: empty=112 minK=23 medK=26.0 maxK=29 K31=0 K32=0
+  p=0.3: empty=0 minK=25 medK=27.0 maxK=32 K31=0 K32=24
+  p=0.4: empty=0 minK=25 medK=28.0 maxK=32 K31=1 K32=68
+  p=0.5: empty=0 minK=26 medK=30.0 maxK=32 K31=4 K32=114
+  p=0.6: empty=0 minK=25 medK=30.0 maxK=32 K31=1 K32=103
+  p=0.7: empty=0 minK=26 medK=29.0 maxK=32 K31=2 K32=95
+  p=0.8: empty=0 minK=25 medK=28.0 maxK=32 K31=3 K32=40
+  p=0.9: empty=93 minK=24 medK=26.0 maxK=32 K31=2 K32=2
+  Top 10 (K^2S0,K^2S1) [divide by 32 for (32S0,32S1)]: (0,32):302 (0,16):57 (0,0):35 (0,24):11 (16,16):10 (8,24):7 (12,20):4 (14,18):2 (0,20):2 (6,26):2
+  2-check profiles (9 total): [0, 3, 4, 4, 0]:3 [4, 1, 2, 2, 2]:1 [6, 1, 1, 1, 2]:5
+SUMMARY_JSON {"audit_empty_zero": 205, "audit_invalid": 0, "audit_k32_c2_total": 9, "audit_k32_cs_in_e1": 14, "audit_k32_cs_not_in_e1_032": 288, "audit_k32_distinct_classes": 210, "audit_k32_distinct_graphs": 446, "audit_k32_distinct_projectors": 446, "audit_k32_distinct_words": 446, "audit_k32_linear": 126, "audit_k32_nonlin": 320, "audit_k32_shadow_pairs_distinct": 21, "audit_k32_total": 446, "audit_valid_codes": 1843, "problem": "PC-90329", "status": "PASS", "theorem1_k33_a2_ub": "1.05665", "theorem1_k33_a34_exact": "5989282/6055929", "theorem1_k33_a5611_exact": "5989282/2018643", "theorem1_k38_pure_h_exact": "18/19", "theorem1_k39_a5611_exact": "3377422/3682965", "theorem2_farkas_subintervals": 42, "theorem2_one_check_exclusions": 6, "theorem3_gen_certs": 76, "theorem3_gen_excluded": {"33": 45, "34": 45, "35": 45, "36": 50, "37": 55, "38": 57, "39": 67, "40": 70, "41": 76, "42": 76}, "theorem3_gen_subintervals": 761, "theorem3_pure_certs": 76, "theorem3_pure_excluded": {"33": 54, "34": 54, "35": 56, "36": 58, "37": 58, "38": 68, "39": 68, "40": 71, "41": 76}, "theorem3_total_profiles": 86}
